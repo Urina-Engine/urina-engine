@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Urina Engine 2.2pre — Editor</title>
+<title>Urina Engine 2.2 — Editor</title>
 <style>
 :root{
 --bg:#141414;--bg2:#1a1a1a;--panel:#1f1f1f;--panel3:#2d2d2d;--panel4:#343434;
@@ -555,7 +555,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 </div>
 </div>
 </div>
-<div id="status"><span><b>Urina Engine 2.2pre</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
+<div id="status"><span><b>Urina Engine 2.2</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
 </div>
 <div id="buildModal" class="hidden">
 <div class="bcard">
@@ -620,7 +620,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 (function(){
 "use strict";
 var U=window.Urina=window.Urina||{};var E=U;
-var CFG={VERSION:'2.2pre',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
+var CFG={VERSION:'2.2',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
 U.CONFIG=CFG;
 var state=U.state={rhi:'webgl',rtx:false,playing:false,paused:false,gizmo:'translate',snap:true,snapT:.5,snapR:15,snapS:.1,grid:true,lock:null,muted:false,viewMode:'lit',statUnit:true};
 var R=U.render={sunAz:38,sunEl:54,sunInt:3.1,exposure:1.05,bloom:.5,fog:.011,skyTop:'#3f86e8',skyHorizon:'#cfe4f7',sunColor:'#fff2d6',
