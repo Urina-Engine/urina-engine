@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Urina Engine 2.2.1 — Editor</title>
+<title>Urina Engine 2.2.2 — Editor</title>
 <style>
 :root{
 --bg:#141414;--bg2:#1a1a1a;--panel:#1f1f1f;--panel3:#2d2d2d;--panel4:#343434;
@@ -555,7 +555,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 </div>
 </div>
 </div>
-<div id="status"><span><b>Urina Engine 2.2.1</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
+<div id="status"><span><b>Urina Engine 2.2.2</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
 </div>
 <div id="buildModal" class="hidden">
 <div class="bcard">
@@ -620,7 +620,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 (function(){
 "use strict";
 var U=window.Urina=window.Urina||{};var E=U;
-var CFG={VERSION:'2.2.1',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
+var CFG={VERSION:'2.2.2',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
 U.CONFIG=CFG;
 var state=U.state={rhi:'webgl',rtx:false,playing:false,paused:false,gizmo:'translate',snap:true,snapT:.5,snapR:15,snapS:.1,grid:true,lock:null,muted:false,viewMode:'lit',statUnit:true};
 var R=U.render={sunAz:38,sunEl:54,sunInt:3.1,exposure:1.05,bloom:.5,fog:.011,skyTop:'#3f86e8',skyHorizon:'#cfe4f7',sunColor:'#fff2d6',
@@ -1737,9 +1737,10 @@ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,32,0);
 gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,32,12);
 gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,32,24);
 var i=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,g.idx,gl.STATIC_DRAW);gl.bindVertexArray(null);
-var o={vao:v,count:g.idx.length,tris:g.tris,geo:g,itype:g.idx.BYTES_PER_ELEMENT===4?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT};
+var o={vao:v,vb:b,ib:i,count:g.idx.length,tris:g.tris,geo:g,itype:g.idx.BYTES_PER_ELEMENT===4?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT};
 this.vaos[key]=o;return o},
-flushVaos:function(){var gl=this.gl;if(gl)Object.keys(this.vaos).forEach(function(k){var o=this.vaos[k];if(o&&o.vao)try{gl.deleteVertexArray(o.vao)}catch(e){}},this);
+flushVaos:function(){var gl=this.gl;if(gl)Object.keys(this.vaos).forEach(function(k){var o=this.vaos[k];if(!o)return;
+try{if(o.vao)gl.deleteVertexArray(o.vao);if(o.vb)gl.deleteBuffer(o.vb);if(o.ib)gl.deleteBuffer(o.ib)}catch(e){}},this);
 this.vaos={}},
 initGPU:async function(){try{if(!navigator.gpu){Logger.info('WebGPU unavailable — WebGL2 raster path active');return}
 var ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!ad)return;
@@ -1774,11 +1775,12 @@ g.tA=d.createTexture(ds);g.tB=d.createTexture(ds);var vA=g.tA.createView(),vB=g.
 function mc(p,o){return d.createBindGroup({layout:g.cL,entries:[{binding:0,resource:{buffer:g.camBuf}},{binding:1,resource:{buffer:g.objBuf}},{binding:2,resource:{buffer:g.ltBuf}},{binding:3,resource:p},{binding:4,resource:o}]})}
 function md(v){return d.createBindGroup({layout:g.dL,entries:[{binding:0,resource:{buffer:g.camBuf}},{binding:1,resource:v}]})}
 g.cBG=[mc(vA,vB),mc(vB,vA)];g.dBG=[md(vA),md(vB)];this.frameIdx=0;this.ping=0;this.lastW=1},
-effScale:function(){return clamp(Q.scale/100*(Q.dynamic?this.dynScale:1),.25,2)},
+effScale:function(){var s=Q.scale/100*(Q.dynamic?this.dynScale:1);if(!isFinite(s))s=1;return clamp(s,.25,2)},
 resize:function(){if(!this.cv)return;var r=$('#viewport').getBoundingClientRect();if(r.width<4||r.height<4)return;
 var cw=Math.floor(r.width),chh=Math.floor(r.height);
 var dpr=Math.min((window.devicePixelRatio||1),CFG.DPR_CAP)*this.effScale();
 var w=Math.max(2,Math.floor(cw*dpr)),h=Math.max(2,Math.floor(chh*dpr));
+if(!isFinite(w)||w<2)w=2;if(!isFinite(h)||h<2)h=2;
 if(this._sized&&cw===this.cssW&&chh===this.cssH&&w===this.w&&h===this.h)return;
 if(this._sized&&(w!==this.w||h!==this.h))Perf.resChanges++;
 this._sized=true;this.cssW=cw;this.cssH=chh;this.dpr=dpr;this.w=w;this.h=h;var s=this;
@@ -1787,9 +1789,10 @@ if(this.gl)this.targets();if(this.gpu.ok)this.gpuTex();
 this.cpu.hash='';this.camHash='';this.force=true;this.histValid=false},
 tickDynamic:function(dt){if(!Q.dynamic)return;this.dynT+=dt;if(this.dynT<.4)return;this.dynT=0;
 var budget=1000/Math.max(Q.target,20),lo=Q.minScale/100,hi=Q.maxScale/100,s=this.dynScale;
+if(!isFinite(s))s=1;if(!isFinite(budget))return;
 if(Perf.ema>budget*1.12)s=Math.max(lo,s-.08);
 else if(Perf.ema<budget*.72)s=Math.min(hi,s+.05);
-if(Math.abs(s-this.dynScale)>.001){this.dynScale=s;this.resize()}},
+if(!isFinite(this.dynScale)||Math.abs(s-this.dynScale)>.001){this.dynScale=s;this.resize()}},
 cam:function(){return state.playing?E.FPS.cam:E.Camera.cam},
 camKey:function(c){return fmt(c.pos[0],4)+','+fmt(c.pos[1],4)+','+fmt(c.pos[2],4)+','+fmt(c.yaw,3)+','+fmt(c.pitch,3)+','+c.fov},
 basis:function(c){var cp=Math.cos(c.pitch*DEG),sp=Math.sin(c.pitch*DEG),cy=Math.cos(c.yaw*DEG),sy=Math.sin(c.yaw*DEG);
@@ -1952,7 +1955,9 @@ var rp=en.beginRenderPass({colorAttachments:[{view:g.ctx.getCurrentTexture().cre
 rp.setPipeline(g.dispPipe);rp.setBindGroup(0,g.dBG[this.lastW]);rp.draw(3);rp.end();d.queue.submit([en.finish()]);
 this.samples=spp;Perf.draws=this.objCount;Perf.tris=this.objCount*12;Perf.passes=2;
 this.info='WebGPU PathTrace · '+U.LEVELS[Q.gi];this.tris=Perf.tris},
-cpuRender:function(ch,c,bs,maxS){var C=this.cpu,W=clamp(Math.floor(this.cssW*CFG.CPU_SCALE*this.effScale()),110,CFG.CPU_MAXW),H=Math.max(70,Math.floor(W*this.cssH/this.cssW));
+cpuRender:function(ch,c,bs,maxS){var C=this.cpu,W=clamp(Math.floor(this.cssW*CFG.CPU_SCALE*this.effScale()),110,CFG.CPU_MAXW),
+H=Math.max(70,Math.floor(W*this.cssH/Math.max(this.cssW,1)));
+if(!isFinite(W)||W<2)W=110;if(!isFinite(H)||H<2)H=70;
 if(C.W!==W||C.H!==H){C.W=W;C.H=H;C.acc=new Float32Array(W*H*3);C.bl=new Float32Array(W*H*3);C.tmp=new Float32Array(W*H*3);
 C.off=document.createElement('canvas');C.off.width=W;C.off.height=H;C.octx=C.off.getContext('2d');C.img=C.octx.createImageData(W,H);C.hash=''}
 if(ch||C.hash!==this.camHash){C.hash=this.camHash;C.frame=0;C.row=0;C.acc.fill(0)}
@@ -2486,7 +2491,9 @@ var n=el('input');n.type='number';n.min=mn;n.max=mx;n.step=st;n.value=fmt(o[k],d
 function set(v,src){v=clamp(parseFloat(v),mn,mx);if(isNaN(v))return;o[k]=v;if(src!==s)s.value=v;if(src!==n)n.value=fmt(v,dg==null?2:dg);if(cb)cb(v)}
 s.addEventListener('input',function(){set(s.value,s)});n.addEventListener('change',function(){set(n.value,n)});
 w.appendChild(s);w.appendChild(n);r.appendChild(w);p.appendChild(r);
-return{set:function(v){o[k]=clamp(v,mn,mx);s.value=o[k];n.value=fmt(o[k],dg==null?2:dg)}}},
+return{set:function(v){if(v!=null&&v!==''&&!isNaN(+v))o[k]=clamp(+v,mn,mx);
+if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=mn;
+s.value=o[k];n.value=fmt(o[k],dg==null?2:dg)}}},
 color:function(p,l,o,k,cb){var r=el('div','drow');r.appendChild(el('label','',esc(l)));var w=el('div'),c=el('input');
 c.type='color';var isHex=typeof o[k]==='string';c.value=isHex?(o[k]||'#ffffff'):rgbToHex(o[k]);
 c.addEventListener('input',function(){o[k]=isHex?c.value:hexToRgb(c.value);if(cb)cb(o[k])});
@@ -2503,9 +2510,11 @@ s.addEventListener('change',function(){var v=s.value;o[k]=(v!==''&&!isNaN(+v))?+
 w.appendChild(s);r.appendChild(w);p.appendChild(r);
 return{set:function(){s.value=o[k]==null?'':o[k]}}},
 num:function(p,l,o,k,st,cb){var r=el('div','drow');r.appendChild(el('label','',esc(l)));var w=el('div'),n=el('input');
-n.type='number';n.step=st||.1;n.value=fmt(o[k],3);n.addEventListener('change',function(){var v=parseFloat(n.value);if(!isNaN(v)){o[k]=v;if(cb)cb(v)}});
+n.type='number';n.step=st||.1;n.value=fmt(o[k],3);
+n.addEventListener('change',function(){var v=parseFloat(n.value);if(!isNaN(v)){o[k]=v;if(cb)cb(v)}
+if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=0;n.value=fmt(o[k],3)});
 w.appendChild(n);r.appendChild(w);p.appendChild(r);
-return{set:function(){n.value=fmt(o[k],3)}}},
+return{set:function(){if(typeof o[k]!=='number'||!isFinite(o[k]))o[k]=0;n.value=fmt(o[k],3)}}},
 text:function(p,l,o,k,cb){var r=el('div','drow');r.appendChild(el('label','',esc(l)));var w=el('div'),n=el('input');
 n.type='text';n.value=o[k]||'';n.addEventListener('change',function(){o[k]=n.value;if(cb)cb(n.value)});
 w.appendChild(n);r.appendChild(w);p.appendChild(r);return n},
@@ -4316,6 +4325,14 @@ var p=Niagara.preset(k);return typeof p.sizeEnd==='number'&&typeof p.gravity==='
 t('blueprint node set complete',function(){return ['event.hit','flow.delay','flow.loop','pure.cos','pure.rand','pure.index','task.spawn','task.destroy','task.burst'].every(function(k){return !!BPD[k]})}());
 t('scalability groups derive',function(){U.setPreset(0);var lo=QD.shRes;U.setPreset(4);var hi=QD.shRes;U.setPreset(3);return lo<hi&&QD.aaSpan>0&&QD.cull>0}());
 t('screen percentage scales target',function(){var s0=Renderer.effScale();Q.scale=50;var s1=Renderer.effScale();Q.scale=100;return s1<s0*.6}());
+t('render sync keeps numeric state',function(){var host=el('div'),keep=Q.scale;
+var ref=U.Ctl.range(host,'probe',Q,'scale',25,200,5,null,0);
+ref.set();var ok=Q.scale===keep&&isFinite(Renderer.effScale());
+ref.set(120);ok=ok&&Q.scale===120;
+Q.scale=keep;return ok}());
+t('cpu preview size is finite',function(){var keep=Q.scale;Q.scale=undefined;
+var s=Renderer.effScale(),W=clamp(Math.floor(Renderer.cssW*CFG.CPU_SCALE*s),110,CFG.CPU_MAXW);
+Q.scale=keep;return isFinite(s)&&isFinite(W)&&W>=110}());
 t('new map = platform + start',function(){var L=Project.emptyMap();
 return L.actors.length===2&&L.actors[0].name==='Platform'&&L.actors[1].type==='start'}());
 t('starter level is Sunny Showcase',function(){var L=Project.demoMap();return L.name==='Sunny_Showcase'&&L.actors.length>60}());
