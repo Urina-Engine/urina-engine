@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Urina Engine 2.2 — Editor</title>
+<title>Urina Engine 2.2.1 — Editor</title>
 <style>
 :root{
 --bg:#141414;--bg2:#1a1a1a;--panel:#1f1f1f;--panel3:#2d2d2d;--panel4:#343434;
@@ -555,7 +555,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 </div>
 </div>
 </div>
-<div id="status"><span><b>Urina Engine 2.2</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
+<div id="status"><span><b>Urina Engine 2.2.1</b></span><span id="stSel" class="ok">No selection</span><span id="stActors">0 actors</span><span id="stAssets">0 assets</span><span id="stDraw">0 draws</span><span id="stTris">0 tris</span><span id="stFX">0 particles</span><span style="flex:1"></span><span id="stRes">—</span><span id="stCam">cam —</span><span id="stSave">Not saved</span></div>
 </div>
 <div id="buildModal" class="hidden">
 <div class="bcard">
@@ -620,7 +620,7 @@ textarea{resize:vertical;font:11.5px/1.5 Consolas,monospace}
 (function(){
 "use strict";
 var U=window.Urina=window.Urina||{};var E=U;
-var CFG={VERSION:'2.2',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
+var CFG={VERSION:'2.2.1',STORAGE:'urina.ue.v3',MAX_SAMPLES:1024,MAX_LIGHTS:8,MAX_OBJS:96,G:-9.8,DT_MAX:.05,EVAL_DEPTH:12,EXEC_STEPS:384,UNDO_MAX:120,CPU_SCALE:.3,CPU_MAXW:420,CPU_BUDGET:9,GRID_N:30,MAX_PARTS:4000,DPR_CAP:2,TEX_MAX:1024,WIRE_MAX:60000};
 U.CONFIG=CFG;
 var state=U.state={rhi:'webgl',rtx:false,playing:false,paused:false,gizmo:'translate',snap:true,snapT:.5,snapR:15,snapS:.1,grid:true,lock:null,muted:false,viewMode:'lit',statUnit:true};
 var R=U.render={sunAz:38,sunEl:54,sunInt:3.1,exposure:1.05,bloom:.5,fog:.011,skyTop:'#3f86e8',skyHorizon:'#cfe4f7',sunColor:'#fff2d6',
@@ -4279,12 +4279,12 @@ o[OBJ.POS+1]=-1;o[OBJ.HE]=12;o[OBJ.HE+1]=.5;o[OBJ.HE+2]=12;o[OBJ.SHAPE]=0;
 o[OBJ.BX]=1;o[OBJ.BY+1]=1;o[OBJ.BZ+2]=1;
 var sv=Renderer.objData,sc=Renderer.objCount;Renderer.objData=o;Renderer.objCount=1;
 var h=Renderer.jsHit(0,4,0,0,-1,0,100);Renderer.objData=sv;Renderer.objCount=sc;
-return h.idx===0&&Math.abs(h.t-3.5)<1e-3&&h.n[1]>.99}());
+return h.idx===0&&Math.abs(h.t-4.5)<1e-3&&h.n[1]>.99}());
 t('CPU tracer hits cone',function(){var o=new Float32Array(OBJ.SIZE);
 o[OBJ.POS+2]=6;o[OBJ.HE]=1;o[OBJ.HE+1]=1;o[OBJ.HE+2]=1;o[OBJ.SHAPE]=3;
 o[OBJ.BX]=1;o[OBJ.BY+1]=1;o[OBJ.BZ+2]=1;
 var sv=Renderer.objData;Renderer.objData=o;
-var h=Renderer.jsPrim(3,Renderer.jsLoc(0,-.6,0,0,0,1),0,100);Renderer.objData=sv;
+var h=Renderer.jsPrim(3,Renderer.jsLoc(0,0,-.6,0,0,0,1),0,100);Renderer.objData=sv;
 return !!h&&h.t>4&&h.t<7}());
 t('gltf accessor reader',function(){var j={accessors:[{bufferView:0,componentType:5126,type:'VEC3',count:2}],bufferViews:[{buffer:0,byteOffset:0,byteLength:24}]};
 var buf=new Float32Array([1,2,3,4,5,6]).buffer;
@@ -4297,13 +4297,15 @@ Geo.register('__test',v,ix,[1,1,1]);
 var ok=Geo.build('__test').custom===true&&Geo.shapeId.__test===7&&Geo.list().indexOf('__test')>=0;
 Geo.unregister('__test');return ok&&Geo.shapeId.__test===undefined}());
 t('uproject FileVersion parses',function(){var blob=new Blob(['{"FileVersion":3,"EngineAssociation":"5.4","Modules":[],"Plugins":[]}'],{type:'application/json'});
-var f=new File([blob],'Demo.uproject');
-return UProject.parse(f).then(function(d){return d.version===3&&d.engine==='5.4'&&UProject.label()==='UE 5.4'}).catch(function(){return false})}());
+var f=new File([blob],'Probe.uproject'),keepD=UProject.data,keepN=UProject.name;
+function restore(){UProject.data=keepD;UProject.name=keepN}
+return UProject.parse(f).then(function(d){var ok=d.version===3&&d.engine==='5.4'&&UProject.label()==='UE 5.4';restore();return ok}).catch(function(){restore();return false})}());
 t('scan classifier',Scan.kind('a.uasset')==='uasset'&&Scan.kind('b.glb')==='mesh'&&Scan.kind('c.umap')==='umap'&&Scan.kind('d.png')==='texture');
 t('scan unmount clears state',function(){Scan.files=[{file:{},path:'/x',name:'x',size:0,kind:'other'}];Scan.unmount();
 return Scan.files.length===0&&Scan.stats===null}());
 t('content tree paths match asset folders',function(){
 var id=Assets.addAsset('material','M_TreeProbe',makeMat(),'/Game/Imported/Textures');
+Content.open['/Game']=1;Content.open['/Game/Imported']=1;
 Content.buildTree();
 var paths=Array.prototype.slice.call($('#cbTree').querySelectorAll('.tnode')).map(function(n){return n.querySelector('.tn').textContent});
 var ok=paths.indexOf('Game')>=0&&paths.indexOf('Imported')>=0&&paths.indexOf('Textures')>=0;
